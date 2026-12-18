@@ -119,3 +119,16 @@ class CTRNNPolicy(RecurrentActorCriticPolicy):
         )
 
         return ctrnn_output, (ctrnn_hidden_state, cell_state)
+
+
+class CTRNNTrainedPolicy(CTRNNPolicy):
+    """Same as CTRNNPolicy, but the CTRNN weights (W_in, W_hh, tau) are trained.
+
+    CTRNNPolicy swaps in the CTRNN after the parent class has already built the
+    optimizer, so the CTRNN parameters were never in it. Rebuilding the optimizer
+    here adds them.
+    """
+
+    def __init__(self, observation_space, action_space, lr_schedule, *args, **kwargs):
+        super().__init__(observation_space, action_space, lr_schedule, *args, **kwargs)
+        self.optimizer = self.optimizer_class(self.parameters(), lr=lr_schedule(1), **self.optimizer_kwargs)
